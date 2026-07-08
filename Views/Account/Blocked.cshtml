@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Cuenta bloqueada";
+    Layout = "_LayoutLogin";
+    int minutes = ViewBag.Minutes ?? 30;
+}
+
+<div class="login-page">
+    <div class="blocked-window">
+
+        <!-- Title bar -->
+        <div class="win-titlebar">
+            <span class="win-title">Gestión de usuarios</span>
+            <span class="win-help" title="Ayuda">?</span>
+        </div>
+
+        <!-- Body -->
+        <div class="blocked-body">
+            <!-- Lock icon (matches Figma) -->
+            <div class="blocked-icon">
+                <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="36" cy="36" r="34" fill="#f8e8e8" stroke="#9B1517" stroke-width="1.5"/>
+                    <!-- Lock body -->
+                    <rect x="22" y="34" width="28" height="22" rx="3" fill="#9B1517"/>
+                    <!-- Lock shackle -->
+                    <path d="M26 34 V26 Q26 18 36 18 Q46 18 46 26 V34" stroke="#9B1517" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Keyhole -->
+                    <circle cx="36" cy="44" r="3" fill="#f8e8e8"/>
+                    <rect x="34.5" y="44" width="3" height="5" rx="1" fill="#f8e8e8"/>
+                </svg>
+            </div>
+
+            <h6 class="blocked-title">Cuenta bloqueada</h6>
+            <p class="blocked-msg">
+                Ha superado el número máximo de intentos fallidos.<br>
+                Su cuenta ha sido bloqueada temporalmente.
+                <br><br>
+                <strong>Podrá intentarlo nuevamente en aproximadamente @minutes minuto(s).</strong>
+            </p>
+
+            <a asp-action="Login" asp-controller="Account"
+               class="btn btn-sm px-4 py-2"
+               style="background:var(--blue-btn); color:#fff; font-size:.82rem; border-radius:3px;">
+                <i class="fa-solid fa-arrow-left me-1"></i>Volver al inicio de sesión
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="win-footer">
+            <span class="logo-ceplan">ceplan/</span>
+            <span class="logo-sep"></span>
+            <span class="logo-peru">
+                <span style="font-weight:700; font-size:.7rem;">PERÚ</span><br>
+                <span style="font-size:.6rem; opacity:.8;">Ministerio / Presidencia</span>
+            </span>
+        </div>
+
+    </div>
+</div>

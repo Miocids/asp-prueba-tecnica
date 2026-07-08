@@ -1,0 +1,208 @@
+@model PruebaTecnica.Models.UserModel
+@{
+    ViewData["Title"] = "Perfil de usuario";
+    Layout = "_LayoutProfile";
+    
+    // Construct full name if not in single string
+    var fullName = Model.FullName ?? $"{Model.FirstName} {Model.LastName} {Model.SecondLastName}".Trim();
+}
+
+<div class="profile-page-header">
+    <p class="profile-breadcrumbs text-muted mb-1" style="font-size: .8rem;">Perfil de usuario</p>
+    <h2 class="profile-title fw-bold mb-4" style="font-size: 1.6rem;">Perfil de usuario</h2>
+</div>
+
+<div class="profile-card">
+    <!-- Header with Avatar -->
+    <div class="profile-card-header d-flex align-items-center p-4">
+        <div class="profile-avatar-circle me-4">
+            <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="profile-user-details">
+            <h4 class="mb-1" style="font-size: 1.25rem; font-weight: 600;">
+                @fullName
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success-soft ms-2">Activo</span>
+                }
+            </h4>
+            <p class="mb-1 text-muted" style="font-size: .9rem;">@(Model.JobTitle ?? "Administrador de Recursos")</p>
+            <p class="mb-0 text-muted" style="font-size: .85rem;">@(Model.Department ?? "011 Ministerio de Salud")</p>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs px-4">
+        <ul class="nav nav-tabs border-bottom-0">
+            <li class="nav-item">
+                <a class="nav-link active" href="#">Información básica</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#">Responsabilidades</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#">Historial de responsabilidades</a>
+            </li>
+        </ul>
+        <div class="tabs-divider"></div>
+    </div>
+
+    <!-- Tab Content: Información Básica -->
+    <div class="profile-tab-content p-4">
+        
+        <!-- Alerts for feedback -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" style="font-size: 0.9rem;">
+                <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="font-size: 0.9rem;">
+                <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form asp-controller="Home" asp-action="UpdateProfile" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Username" value="@Model.Username" />
+
+            <div class="row g-4">
+                <!-- Nombres -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Nombres</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="text" name="FirstName" class="form-control" value="@Model.FirstName" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+                <!-- Primer Apellido -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Primer Apellido</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="text" name="LastName" class="form-control" value="@Model.LastName" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+                <!-- Segundo Apellido -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Segundo Apellido</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="text" name="SecondLastName" class="form-control" value="@Model.SecondLastName" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+
+                <!-- Tipo Documento -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Tipo de Documento de Identidad</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <select name="DocType" class="form-select" style="height: 38px; border-radius: 6px; background-color: #f9fafb;">
+                            <option value="DNI" selected="@(Model.DocType == "DNI")">DNI</option>
+                            <option value="Carné de Extranjería" selected="@(Model.DocType == "Carné de Extranjería")">Carné de Extranjería</option>
+                            <option value="Pasaporte" selected="@(Model.DocType == "Pasaporte")">Pasaporte</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Numero Documento -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">N° de Documento de Identidad</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="text" name="DocNumber" class="form-control" value="@Model.DocNumber" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+                <!-- Fecha Nacimiento -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Fecha de nacimiento</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="date" name="BirthDate" class="form-control" value="@(Model.BirthDate?.ToString("yyyy-MM-dd"))" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+
+                <!-- Nacionalidad -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Nacionalidad</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="text" name="Nationality" class="form-control" value="@Model.Nationality" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+                <!-- Sexo -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Sexo</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <select name="Gender" class="form-select" style="height: 38px; border-radius: 6px; background-color: #f9fafb;">
+                            <option value="Femenino" selected="@(Model.Gender == "Femenino")">Femenino</option>
+                            <option value="Masculino" selected="@(Model.Gender == "Masculino")">Masculino</option>
+                            <option value="Otro" selected="@(Model.Gender == "Otro")">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Correo principal -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Correo electrónico principal</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none; position: relative;">
+                        <input type="email" name="Email" class="form-control pe-4" value="@Model.Email" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" required />
+                        <i class="fa-solid fa-pen text-primary position-absolute" style="right: 12px; top: 12px; pointer-events: none;"></i>
+                    </div>
+                </div>
+
+                <!-- Correo secundario -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Correo electrónico secundario <span class="text-muted fw-normal">(Opcional)</span></label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none; position: relative;">
+                        <input type="email" name="SecEmail" class="form-control pe-4" value="@Model.SecEmail" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                        <i class="fa-solid fa-pen text-primary position-absolute" style="right: 12px; top: 12px; pointer-events: none;"></i>
+                    </div>
+                </div>
+                <!-- Teléfono Móvil -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Teléfono Móvil</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none; position: relative;">
+                        <input type="text" name="MobilePhone" class="form-control pe-4" value="@Model.MobilePhone" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                        <i class="fa-solid fa-pen text-primary position-absolute" style="right: 12px; top: 12px; pointer-events: none;"></i>
+                    </div>
+                </div>
+                <!-- Teléfono secundario -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Teléfono secundario <span class="text-muted fw-normal">(Opcional)</span></label>
+                    <div class="d-flex gap-2 position-relative">
+                        <select name="SecPhoneType" class="form-select profile-select" style="width: 100px; background-color: #f9fafb;">
+                            <option value="">Tipo</option>
+                            <option value="Casa" selected="@(Model.SecPhoneType == "Casa")">Casa</option>
+                            <option value="Trabajo" selected="@(Model.SecPhoneType == "Trabajo")">Trabajo</option>
+                        </select>
+                        <input type="text" name="SecPhone" class="form-control flex-grow-1 pe-4" value="@Model.SecPhone" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                        <i class="fa-solid fa-pen text-primary position-absolute" style="right: 12px; top: 12px; pointer-events: none;"></i>
+                    </div>
+                </div>
+
+                <!-- Tipo de Contratación -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Tipo de Contratación</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <select name="HireType" class="form-select" style="height: 38px; border-radius: 6px; background-color: #f9fafb;">
+                            <option value="CAS" selected="@(Model.HireType == "CAS")">CAS</option>
+                            <option value="Planilla" selected="@(Model.HireType == "Planilla")">Planilla</option>
+                            <option value="Tercero" selected="@(Model.HireType == "Tercero")">Tercero</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Fecha de contratación -->
+                <div class="col-md-4">
+                    <label class="form-label profile-label">Fecha de contratación</label>
+                    <div class="profile-editable-field p-0" style="background: transparent; border: none;">
+                        <input type="date" name="HireDate" class="form-control" value="@(Model.HireDate?.ToString("yyyy-MM-dd"))" style="height: 38px; border-radius: 6px; background-color: #f9fafb;" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="d-flex justify-content-end mt-4 pt-4 border-top">
+                <button type="submit" class="btn btn-primary" style="background-color: var(--blue-btn); border-color: var(--blue-btn); padding: 0.5rem 1.5rem; border-radius: 6px; font-weight: 500;">
+                    Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

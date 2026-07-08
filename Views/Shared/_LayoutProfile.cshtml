@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perfil de Usuario</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="profile-layout-body">
+
+    <!-- Sidebar -->
+    <aside class="profile-sidebar">
+        <div class="sidebar-top">
+            <button class="btn btn-link sidebar-hamburger">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" class="sidebar-item" title="Inicio">
+                <i class="fa-solid fa-house"></i>
+            </a>
+            <a href="#" class="sidebar-item" title="Organización">
+                <i class="fa-regular fa-building"></i>
+            </a>
+            <a href="#" class="sidebar-item active" title="Perfil">
+                <div class="active-icon-wrapper">
+                    <i class="fa-regular fa-id-badge"></i>
+                </div>
+            </a>
+            <a href="#" class="sidebar-item" title="Buscar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="profile-main-wrapper">
+        
+        <!-- Topbar -->
+        <header class="profile-topbar">
+            <div class="topbar-left d-flex align-items-center">
+                <img src="~/images/logo-header.png" alt="Logo" style="height: 32px; width: auto; object-fit: contain;" />
+            </div>
+            <div class="topbar-right">
+                <a href="#" class="topbar-icon">
+                    <i class="fa-solid fa-question"></i>
+                </a>
+                <a href="#" class="topbar-icon position-relative">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.55rem; padding: 0.2em 0.4em;">
+                        9+
+                    </span>
+                </a>
+                <div class="topbar-user">
+                    <div class="user-avatar-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="user-info-text">
+                        <div class="user-name">@ViewBag.FullName</div>
+                        <div class="user-role">@ViewBag.Role</div>
+                    </div>
+                </div>
+                <!-- Logout -->
+                <form asp-controller="Account" asp-action="Logout" method="post" class="ms-3 m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-light border-0" title="Cerrar sesión">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="profile-content">
+            @RenderBody()
+        </main>
+        
+        <!-- Footer -->
+        <footer class="profile-footer">
+            <img src="~/images/logo-footer.svg" alt="CEPLAN PERU" class="footer-logo" />
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

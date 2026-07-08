@@ -1,0 +1,208 @@
+@using PruebaTecnica.Models
+@{
+    ViewData["Title"] = "Gestión de usuarios";
+    Layout = "_LayoutDashboard";
+    var users = ViewBag.Users as IEnumerable<UserModel> ?? Enumerable.Empty<UserModel>();
+}
+
+<div class="dashboard-content">
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left-color:var(--red-dark);">
+                <p class="stat-label">Total usuarios</p>
+                <h3 class="stat-value">@users.Count()</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left-color:#1565C0;">
+                <p class="stat-label">Activos</p>
+                <h3 class="stat-value">@users.Count(u => u.IsActive)</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left-color:#e67e22;">
+                <p class="stat-label">Administradores</p>
+                <h3 class="stat-value">@users.Count(u => u.Role == "Admin")</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left-color:#27ae60;">
+                <p class="stat-label">Bloqueados</p>
+                <h3 class="stat-value">@users.Count(u => u.IsLockedOut)</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Users table window -->
+    <div class="dashboard-card">
+        <div class="section-header">
+            <span><i class="fa-solid fa-users me-2"></i>Gestión de usuarios</span>
+            <div class="d-flex align-items-center gap-2">
+                <input type="text" id="searchUsers"
+                       class="form-control form-control-sm"
+                       placeholder="Buscar..."
+                       style="width:160px; font-size:.78rem; height:26px; border-radius:3px;">
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal" style="font-size: .78rem; height: 26px; display: flex; align-items: center;">
+                    <i class="fa-solid fa-plus me-1"></i> Nuevo Usuario
+                </button>
+                <span class="win-help">?</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="usersTable">
+                <thead>
+                    <tr>
+                        <th class="ps-3">#</th>
+                        <th>Usuario</th>
+                        <th>Correo electrónico</th>
+                        <th>Nombre completo</th>
+                        <th class="text-center">Rol</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">CVF</th>
+                        <th>Creación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in users)
+                    {
+                        <tr class="user-row">
+                            <td class="ps-3 text-muted">@user.Id</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="table-avatar">@user.Username.Substring(0,1).ToUpper()</div>
+                                    <span>@user.Username</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@user.Email</td>
+                            <td>@user.FullName</td>
+                            <td class="text-center">
+                                @if (user.Role == "Admin")
+                                {
+                                    <span class="badge rounded-pill px-3" style="background:var(--red-dark); font-size:.7rem;">Admin</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-3" style="font-size:.7rem;">User</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (!user.IsActive)
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-2" style="font-size:.7rem;">Inactivo</span>
+                                }
+                                else if (user.IsLockedOut)
+                                {
+                                    <span class="badge rounded-pill px-2" style="background:var(--red-dark); font-size:.7rem;">
+                                        Bloqueado @((int)Math.Ceiling(user.RemainingLockout!.Value.TotalMinutes))min
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success rounded-pill px-2" style="font-size:.7rem;">Activo</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <span class="badge @(user.FailedLoginAttempts >= 4 ? "bg-danger" : user.FailedLoginAttempts >= 2 ? "bg-warning text-dark" : "bg-light text-muted border")"
+                                      style="font-size:.7rem; min-width:28px;">
+                                    @user.FailedLoginAttempts
+                                </span>
+                            </td>
+                            <td class="text-muted">@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="px-3 py-2 border-top" style="background:#fafbfc;">
+            <small class="text-muted">@users.Count() registro(s) — CVF: Contador de Validaciones Fallidas (bloqueo temporal al llegar a 5)</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Nuevo Usuario -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 8px;">
+            <div class="modal-header" style="background-color: var(--blue-btn); color: white; border-top-left-radius: 8px; border-top-right-radius: 8px; padding: 1rem 1.5rem;">
+                <h5 class="modal-title" id="createUserModalLabel" style="font-size: 1rem;"><i class="fa-solid fa-user-plus me-2"></i>Nuevo Usuario</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form asp-action="CreateUser" asp-controller="Home" method="post" id="createUserForm">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size: .85rem; font-weight: 600;">Usuario</label>
+                        <input type="text" name="Username" class="form-control" required minlength="3" maxlength="50" placeholder="Ej. jperez" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size: .85rem; font-weight: 600;">Correo electrónico</label>
+                        <input type="email" name="Email" class="form-control" required placeholder="Ej. jperez@empresa.com" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size: .85rem; font-weight: 600;">Nombre completo</label>
+                        <input type="text" name="FullName" class="form-control" required maxlength="150" placeholder="Ej. Juan Pérez" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size: .85rem; font-weight: 600;">Rol</label>
+                        <select name="Role" class="form-select">
+                            <option value="User">Usuario Estándar</option>
+                            <option value="Admin">Administrador</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-size: .85rem; font-weight: 600;">Contraseña</label>
+                            <input type="password" name="Password" class="form-control" required minlength="6" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-size: .85rem; font-weight: 600;">Confirmar Contraseña</label>
+                            <input type="password" name="ConfirmPassword" class="form-control" required minlength="6" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-2 pt-3 border-top">
+                        <button type="button" class="btn btn-light border me-2" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" style="background-color: var(--blue-btn); border-color: var(--blue-btn);">Guardar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('searchUsers')?.addEventListener('input', function () {
+        const term = this.value.toLowerCase();
+        document.querySelectorAll('#usersTable .user-row').forEach(function(row) {
+            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+        });
+    });
+</script>
+}

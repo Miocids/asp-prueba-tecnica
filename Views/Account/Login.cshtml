@@ -1,0 +1,125 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Gestión de usuarios";
+    Layout = "_LayoutLogin";
+}
+
+<!-- Top Red Bar -->
+<div class="top-red-bar">
+    <div class="logo-placeholder"></div>
+    <div class="help-btn" title="Ayuda">?</div>
+</div>
+
+<div class="login-page">
+    <!-- Main Login Card -->
+    <div class="login-window">
+        <div class="win-body">
+            <!-- Segmented Control Tabs (DNI / CE) -->
+            <div class="segmented-control">
+                <button type="button" class="segment active" id="tabIni" onclick="switchTab('ini')">DNI</button>
+                <button type="button" class="segment" id="tabCt" onclick="switchTab('ct')">CE</button>
+            </div>
+
+            <!-- Tab: Iniciar sesión -->
+            <div id="panelIni">
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger d-flex align-items-start gap-2 py-2" id="loginError">
+                        <i class="fa-solid fa-circle-exclamation mt-1 flex-shrink-0"></i>
+                        <span>@ViewData.ModelState[string.Empty]!.Errors[0].ErrorMessage</span>
+                    </div>
+                }
+
+                <form asp-action="Login" asp-controller="Account" method="post" id="loginForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                    <!-- Usuario -->
+                    <div class="mb-3">
+                        <label class="form-label">Usuario</label>
+                        <div class="input-group custom-input-group">
+                            <span class="input-group-text border-end-0 bg-white">
+                                <i class="fa-regular fa-user text-muted" style="font-size:.85rem;"></i>
+                            </span>
+                            <input asp-for="Username"
+                                   class="form-control border-start-0 ps-1"
+                                   placeholder="Ingresar usuario"
+                                   autocomplete="username"
+                                   id="usernameInput" />
+                        </div>
+                        <span asp-validation-for="Username" class="field-error-msg"></span>
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="mb-2">
+                        <label class="form-label">Contraseña</label>
+                        <div class="input-group custom-input-group">
+                            <span class="input-group-text border-end-0 bg-white">
+                                <i class="fa-solid fa-lock text-muted" style="font-size:.85rem;"></i>
+                            </span>
+                            <input asp-for="Password"
+                                   class="form-control border-start-0 border-end-0 ps-1"
+                                   placeholder="Ingresar contraseña"
+                                   autocomplete="current-password"
+                                   id="passwordInput" />
+                            <span class="input-group-text bg-white border-start-0"
+                                  id="togglePassword"
+                                  role="button"
+                                  title="Mostrar contraseña">
+                                <i class="fa-regular fa-eye text-muted" id="eyeIcon" style="font-size:.85rem;"></i>
+                            </span>
+                        </div>
+                        <span asp-validation-for="Password" class="field-error-msg"></span>
+                    </div>
+
+                    <div class="mb-3 text-start">
+                        <a href="#" class="forgot-link">¿Olvidó su contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="btn-ingresar" id="loginBtn">
+                        <span id="btnText">Ingresar</span>
+                        <span id="btnSpinner" class="d-none">
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>Verificando...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab: CE (placeholder) -->
+            <div id="panelCt" class="d-none">
+                <div class="text-center py-3 text-muted" style="font-size:.82rem;">
+                    <i class="fa-solid fa-address-card mb-2 d-block" style="font-size:1.5rem; color:#b0bcc8;"></i>
+                    Funcionalidad de ingreso con Carné de Extranjería no disponible.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Independent Support Box -->
+    <div class="support-box">
+        <div class="support-icon-circle">
+            <i class="fa-solid fa-headset support-icon-fa"></i>
+        </div>
+        <div class="support-text">
+            ¿Necesita ayuda?, <a href="#" class="support-link">contacte con el<br>área de soporte.</a>
+        </div>
+    </div>
+</div>
+
+<!-- Footer with Logo -->
+<footer class="login-footer">
+    <img src="~/images/logo-footer.svg" alt="CEPLAN PERU" class="footer-logo" />
+</footer>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function switchTab(tab) {
+            document.getElementById('panelIni').classList.toggle('d-none', tab !== 'ini');
+            document.getElementById('panelCt').classList.toggle('d-none', tab !== 'ct');
+            document.getElementById('tabIni').classList.toggle('active', tab === 'ini');
+            document.getElementById('tabCt').classList.toggle('active', tab === 'ct');
+        }
+    </script>
+}

@@ -1,0 +1,11 @@
+**/.dockerignore
+**/.git
+**/.github
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/out
+**/appsettings.Development.json
+Dockerfile
+docker-compose.yml

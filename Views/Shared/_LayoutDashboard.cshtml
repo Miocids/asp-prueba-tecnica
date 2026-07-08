@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="dashboard-body">
+
+    <!-- Top navbar -->
+    <nav class="navbar navbar-expand-lg navbar-ceplan">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">ceplan/</a>
+            <button class="navbar-toggler border-0 text-white" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navMain">
+                <i class="fa-solid fa-bars" style="font-size:.9rem;"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav me-auto ms-2">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                           asp-controller="Home" asp-action="Index">
+                            <i class="fa-solid fa-house me-1"></i>Inicio
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- User chip -->
+                    <span class="user-chip d-none d-md-inline">
+                        <i class="fa-regular fa-user me-1"></i>
+                        @User.FindFirst("FullName")?.Value
+                        &nbsp;<span class="badge" style="background:rgba(255,255,255,.2); font-size:.65rem;">
+                            @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                        </span>
+                    </span>
+                    <!-- Logout -->
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-logout btn">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i>Salir
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- Session timeout modal -->
+    <div class="modal fade" id="sessionModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header" style="background:var(--red-dark); color:#fff; padding:.5rem .9rem;">
+                    <h6 class="modal-title mb-0" style="font-size:.85rem;">
+                        <i class="fa-solid fa-clock me-2"></i>Sesión por vencer
+                    </h6>
+                </div>
+                <div class="modal-body text-center py-3">
+                    <p class="mb-1" style="font-size:.8rem; color:#555;">Su sesión expirará en:</p>
+                    <div id="sessionCountdown" style="font-size:2rem; font-weight:700; color:var(--red-dark);">02:00</div>
+                    <p class="mt-1 mb-0" style="font-size:.75rem; color:#888;">¿Desea extender la sesión?</p>
+                </div>
+                <div class="modal-footer justify-content-center gap-2 py-2 border-top">
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-secondary px-3" style="font-size:.78rem;">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                    <button type="button" class="btn btn-sm px-3" id="extendSessionBtn"
+                            style="background:var(--blue-btn); color:#fff; font-size:.78rem;">
+                        Extender sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,46 @@
+@{
+    ViewData["Title"] = "¡Bienvenida!";
+    Layout = "_LayoutLogin";
+    string name = ViewBag.Name ?? "July";
+}
+
+<!-- Top Red Bar -->
+<div class="top-red-bar">
+    <div class="logo-placeholder"></div>
+    <div class="help-btn" title="Ayuda">?</div>
+</div>
+
+<div class="login-page">
+    <!-- Welcome Card -->
+    <div class="welcome-window">
+        <!-- Illustration (Rocket + Check) -->
+        <div class="welcome-illustration-wrapper">
+            <div class="welcome-illustration-circle">
+                <i class="fa-solid fa-rocket welcome-rocket-icon"></i>
+                <div class="welcome-check-badge">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <h5 class="welcome-title">¡Bienvenida, @name!</h5>
+
+        <!-- Description -->
+        <p class="welcome-msg">
+            Su cuenta en el aplicativo X está activada.
+            <br><br>
+            Ya puede iniciar sesión.
+        </p>
+
+        <!-- Button -->
+        <a asp-action="Login" asp-controller="Account" class="btn-welcome-login">
+            Iniciar sesión
+        </a>
+    </div>
+</div>
+
+<!-- Footer with Logo -->
+<footer class="login-footer">
+    <img src="~/images/logo-footer.svg" alt="CEPLAN PERU" class="footer-logo" />
+</footer>
